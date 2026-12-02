@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>memeDZ — Devinez la suite du Meme !</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen Particles / Confetti / Meme Burst Canvas -->
+  <canvas id="effects-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ambient Animated Meme Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+  <div id="ambient-stickers" class="ambient-stickers" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       SCREEN 1 : HOME (Un seul bouton au milieu + 2 icônes haut droit)
+       ========================================================= -->
+  <main id="screen-home" class="screen screen-active">
+    <!-- Top-right corner: ONLY two small icons ('i' help + games/parties) -->
+    <nav class="home-top-icons" aria-label="Menu rapide">
+      <button id="btn-games" class="icon-btn" title="Voir les parties" aria-label="Voir les parties">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+        <span id="games-count-badge" class="icon-badge hidden">0</span>
+      </button>
+
+      <button id="btn-help" class="icon-btn icon-btn-info" title="Aide" aria-label="Aide et règles du jeu">
+        <span class="info-letter">i</span>
+      </button>
+    </nav>
+
+    <!-- Center stage: Logo + ONE central button -->
+    <div class="home-center">
+      <div class="brand-lockup" aria-label="memeDZ">
+        <span class="brand-meme">meme</span><span class="brand-dz">DZ</span>
+      </div>
+
+      <div class="play-btn-zone" id="play-btn-zone">
+        <!-- Floating meme popups spawned dynamically on hover -->
+        <div id="hover-meme-orbit" class="hover-meme-orbit" aria-hidden="true"></div>
+
+        <button id="btn-play" class="play-btn" type="button">
+          <span class="play-btn-shine" aria-hidden="true"></span>
+          <span class="play-btn-icon" aria-hidden="true">▶</span>
+          <span class="play-btn-label">JOUER</span>
+        </button>
+      </div>
+
+      <p id="hover-quote" class="hover-quote" aria-live="polite">
+        Prêt à tester ta culture meme ? 🔥
+      </p>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       SCREEN 2 : GAME (Click to continue + Vidéo + 4 Zones + Anim)
+       ========================================================= -->
+  <section id="screen-game" class="screen hidden" aria-label="Zone de jeu">
+    <!-- Top HUD -->
+    <header class="game-hud">
+      <button id="btn-back-home" class="hud-chip hud-btn" title="Retour à l'accueil">
+        ← memeDZ
+      </button>
+
+      <div class="hud-center-pills">
+        <div class="hud-chip hud-progress-pill">
+          <span>VIDÉO</span>
+          <strong id="hud-video-num">1 / 10</strong>
+        </div>
+        <div class="hud-chip hud-score-pill">
+          <span>SCORE</span>
+          <strong id="hud-score">0</strong>
+        </div>
+      </div>
+
+      <button id="btn-mute" class="hud-chip hud-btn" title="Activer / Couper le son" aria-label="Son">
+        🔊
+      </button>
+    </header>
+
+    <!-- Main Video & Click-to-Continue Stage -->
+    <div class="stage-container" id="stage-container">
+      <div class="video-frame" id="video-frame">
+        <!-- Built-in HD Animated Canvas Video -->
+        <canvas id="video-canvas"></canvas>
+        <!-- Real MP4/WebM Video Element (used automatically if meme.videoUrl is set) -->
+        <video id="real-video" class="hidden" playsinline preload="auto"></video>
+
+        <!-- Timeline bar during video playback -->
+        <div class="video-timeline" id="video-timeline">
+          <div class="timeline-track">
+            <div class="timeline-fill" id="timeline-fill"></div>
+            <div class="timeline-pause-dot" id="timeline-pause-dot" title="Moment de pause"></div>
+          </div>
+          <div class="timeline-meta">
+            <span id="timeline-status">▶ LECTURE</span>
+            <span id="timeline-clock">0.0s / 6.5s</span>
+          </div>
+        </div>
+
+        <!-- "Click to continue" Layer with Preview Image -->
+        <div id="click-continue-layer" class="click-continue-layer" role="button" tabindex="0" aria-label="Click to continue pour lancer la vidéo">
+          <img id="preview-image" class="preview-image" src="" alt="Aperçu du meme" />
+          <div class="preview-vignette"></div>
+
+          <div class="preview-top-badge">
+            <span id="preview-round-tag">MANCHE 1 / 10</span>
+            <span id="preview-meme-title">Le Verre Cassé</span>
+          </div>
+
+          <div class="click-continue-cta">
+            <div class="cta-play-ring">▶</div>
+            <div class="cta-text">Click to continue</div>
+            <div class="cta-sub">Clique n'importe où pour lancer la vidéo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 COLORED ZONES OVERLAY (splits the screen on pause!) -->
+    <div id="quiz-zones-layer" class="quiz-zones-layer hidden" aria-label="Choisis la bonne proposition">
+      <div class="quiz-question-banner">
+        <span class="pause-pill">⏸ PAUSE</span>
+        <span class="question-prompt">QU'EST-CE QU'IL VA DIRE ?!</span>
+      </div>
+
+      <div class="zones-grid" id="zones-grid">
+        <button class="zone-card zone-red" data-index="0" type="button">
+          <span class="zone-key">1</span>
+          <span class="zone-shape" aria-hidden="true">▲</span>
+          <span class="zone-text"></span>
+        </button>
+
+        <button class="zone-card zone-blue" data-index="1" type="button">
+          <span class="zone-key">2</span>
+          <span class="zone-shape" aria-hidden="true">◆</span>
+          <span class="zone-text"></span>
+        </button>
+
+        <button class="zone-card zone-yellow" data-index="2" type="button">
+          <span class="zone-key">3</span>
+          <span class="zone-shape" aria-hidden="true">●</span>
+          <span class="zone-text"></span>
+        </button>
+
+        <button class="zone-card zone-green" data-index="3" type="button">
+          <span class="zone-key">4</span>
+          <span class="zone-shape" aria-hidden="true">■</span>
+          <span class="zone-text"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- COLORFUL FEEDBACK ANIMATION OVERLAY (both correct & wrong!) -->
+    <div id="feedback-layer" class="feedback-layer hidden" aria-live="assertive">
+      <div class="feedback-burst-bg" id="feedback-burst-bg"></div>
+      <div class="feedback-card" id="feedback-card">
+        <div class="feedback-emoji" id="feedback-emoji">🔥</div>
+        <h2 class="feedback-title" id="feedback-title">SAHHA !</h2>
+        <p class="feedback-sub" id="feedback-sub">T'as le vrai flair DZ !</p>
+        <div class="feedback-correct-hint hidden" id="feedback-correct-hint"></div>
+        <div class="feedback-resume-note">▶ La vidéo reprend...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 3 : END SCREEN (Score + Anim drôle + Message humoristique)
+       ========================================================= -->
+  <section id="screen-end" class="screen hidden" aria-label="Résultat de la partie">
+    <div class="end-card" id="end-card">
+      <div class="end-mascot-wrap">
+        <div class="end-mascot" id="end-mascot">👑</div>
+      </div>
+
+      <div class="end-rank-badge" id="end-rank">LÉGENDE ABSOLUE DZ</div>
+
+      <div class="end-score-display">
+        <span id="end-score-num">0</span><span class="end-score-total"> / 10</span>
+      </div>
+
+      <h2 class="end-title" id="end-title">INCROYABLE !</h2>
+      <p class="end-message" id="end-message"></p>
+
+      <div class="end-rounds-strip" id="end-rounds-strip" aria-label="Détail des 10 vidéos"></div>
+
+      <div class="end-actions">
+        <button id="btn-replay" class="action-btn action-primary" type="button">
+          🔁 Rejouer
+        </button>
+        <button id="btn-end-games" class="action-btn action-secondary" type="button">
+          🏆 Voir les parties
+        </button>
+        <button id="btn-end-home" class="action-btn action-ghost" type="button">
+          🏠 Accueil
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL : HELP ('i' icon)
+       ========================================================= -->
+  <div id="modal-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-backdrop" data-close="modal-help"></div>
+    <div class="modal-panel">
+      <button class="modal-close" data-close="modal-help" aria-label="Fermer">✕</button>
+      <div class="modal-header">
+        <span class="modal-kicker">GUIDE RAPIDE</span>
+        <h2 id="help-title">Comment jouer à <span class="text-accent">memeDZ</span> ?</h2>
+      </div>
+
+      <div class="help-steps">
+        <div class="help-step">
+          <div class="step-num">1</div>
+          <div>
+            <h3>Click to continue</h3>
+            <p>Avant chaque manche, découvre l'image du meme et clique dessus pour lancer la vidéo (3 à 10 secondes max).</p>
+          </div>
+        </div>
+
+        <div class="help-step">
+          <div class="step-num">2</div>
+          <div>
+            <h3>Pause & 4 zones colorées</h3>
+            <p>La vidéo se fige juste avant la punchline ! L'écran se divise en 4 zones colorées : devine ce que la personne va dire (ou utilise les touches <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>).</p>
+          </div>
+        </div>
+
+        <div class="help-step">
+          <div class="step-num">3</div>
+          <div>
+            <h3>Animation & Suite</h3>
+            <p>Bonne ou mauvaise réponse, une animation colorée explose à l'écran puis la vidéo continue pour révéler la vraie suite !</p>
+          </div>
+        </div>
+
+        <div class="help-step">
+          <div class="step-num">4</div>
+          <div>
+            <h3>10 Vidéos = 1 Partie</h3>
+            <p>Enchaîne les 10 vidéos pour décrocher ton rang humoristique DZ et sauvegarder ton score dans tes parties !</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-tip">
+        <strong>💡 Astuce créateur :</strong> Tu veux mettre tes propres clips MP4 ? Dépose-les dans le dossier <code>videos/</code> et indique leur chemin dans <code>js/data.js</code> !
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL : PARTIES (History & Packs)
+       ========================================================= -->
+  <div id="modal-games" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="games-title">
+    <div class="modal-backdrop" data-close="modal-games"></div>
+    <div class="modal-panel modal-panel-wide">
+      <button class="modal-close" data-close="modal-games" aria-label="Fermer">✕</button>
+      <div class="modal-header">
+        <span class="modal-kicker">HISTORIQUE & PACKS</span>
+        <h2 id="games-title">Tes parties <span class="text-accent">memeDZ</span></h2>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="tab-btn tab-active" data-tab="tab-history" role="tab" aria-selected="true">
+          🏆 Parties jouées
+        </button>
+        <button class="tab-btn" data-tab="tab-packs" role="tab" aria-selected="false">
+          🎬 Packs de vidéos (10/pack)
+        </button>
+      </div>
+
+      <div id="tab-history" class="tab-content">
+        <div id="history-stats" class="history-stats"></div>
+        <div id="history-list" class="history-list"></div>
+        <div class="history-footer">
+          <button id="btn-clear-history" class="text-danger-btn hidden" type="button">
+            🗑 Effacer l'historique
+          </button>
+        </div>
+      </div>
+
+      <div id="tab-packs" class="tab-content hidden">
+        <div id="packs-list" class="packs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (classic defer for instant offline/file:// AND server compatibility) -->
+  <script src="js/data.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/effects.js" defer></script>
+  <script src="js/videoEngine.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

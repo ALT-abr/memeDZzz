@@ -1,0 +1,12 @@
+{
+  "name": "memedz",
+  "version": "1.0.0",
+  "description": "memeDZ - Le jeu ultime de culture meme DZ & Internet",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["meme", "quiz", "game", "dz", "video"],
+  "license": "MIT"
+}
