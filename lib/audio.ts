@@ -1,62 +1,31 @@
 class MemeAudio {
-  constructor() {
-    this.ctx = null;
-    this.muted = false;
-    this.voiceEnabled = true;
-    this.lastHoverAt = 0;
-  }
+  private ctx: AudioContext | null = null;
+  public muted = false;
+  private lastHoverAt = 0;
 
-  ensureContext() {
-    if (this.muted) return null;
+  private ensureContext(): AudioContext | null {
+    if (this.muted || typeof window === "undefined") return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
+          .webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
   }
 
-  toggleMute() {
+  toggleMute(): boolean {
     this.muted = !this.muted;
-    if (this.muted) {
-      this.stopSpeech();
-    }
     return this.muted;
   }
 
-  stopSpeech() {
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch (_) {}
-    }
-  }
-
-  speak(text, { rate = 1.08, pitch = 1.05 } = {}) {
-    if (this.muted || !this.voiceEnabled || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const cleanText = text.replace(/[«»*]/g, '').trim();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = 'fr-FR';
-      utter.rate = rate;
-      utter.pitch = pitch;
-      utter.volume = 0.85;
-
-      const voices = window.speechSynthesis.getVoices();
-      const frVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('fr'));
-      if (frVoice) utter.voice = frVoice;
-
-      window.speechSynthesis.speak(utter);
-    } catch (_) {
-      // Speech API optional fallback
-    }
-  }
-
-  playHover() {
+  playHover(): void {
+    if (typeof performance === "undefined") return;
     const nowMs = performance.now();
     if (nowMs - this.lastHoverAt < 90) return;
     this.lastHoverAt = nowMs;
@@ -68,7 +37,7 @@ class MemeAudio {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    osc.type = 'triangle';
+    osc.type = "triangle";
     const base = 360 + Math.random() * 140;
     osc.frequency.setValueAtTime(base, now);
     osc.frequency.exponentialRampToValueAtTime(base * 1.55, now + 0.09);
@@ -83,13 +52,13 @@ class MemeAudio {
     osc.stop(now + 0.12);
   }
 
-  playClickPop() {
+  playClickPop(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sine';
+    osc.type = "sine";
     osc.frequency.setValueAtTime(520, now);
     osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
     gain.gain.setValueAtTime(0.14, now);
@@ -100,15 +69,14 @@ class MemeAudio {
     osc.stop(now + 0.1);
   }
 
-  playStartExplosion() {
+  playStartExplosion(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Meme Vine Boom bass thump
     const bass = ctx.createOscillator();
     const bassGain = ctx.createGain();
-    bass.type = 'sine';
+    bass.type = "sine";
     bass.frequency.setValueAtTime(140, now);
     bass.frequency.exponentialRampToValueAtTime(36, now + 0.38);
     bassGain.gain.setValueAtTime(0.36, now);
@@ -118,12 +86,11 @@ class MemeAudio {
     bass.start(now);
     bass.stop(now + 0.44);
 
-    // Rising arcade power-up arpeggio
     const notes = [330, 440, 554.37, 659.25, 880];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sawtooth';
+      osc.type = "sawtooth";
       const t = now + i * 0.055;
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.08, t);
@@ -135,14 +102,14 @@ class MemeAudio {
     });
   }
 
-  playVideoStart() {
+  playVideoStart(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     [440, 660].forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
+      osc.type = "triangle";
       const t = now + idx * 0.06;
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.12, t);
@@ -154,15 +121,14 @@ class MemeAudio {
     });
   }
 
-  playRecordScratch() {
+  playRecordScratch(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Classic record scratch pitch-bend + noise burst
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sawtooth';
+    osc.type = "sawtooth";
     osc.frequency.setValueAtTime(980, now);
     osc.frequency.exponentialRampToValueAtTime(140, now + 0.16);
     osc.frequency.exponentialRampToValueAtTime(640, now + 0.24);
@@ -172,7 +138,7 @@ class MemeAudio {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
 
     const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
+    filter.type = "bandpass";
     filter.frequency.setValueAtTime(1200, now);
     filter.Q.setValueAtTime(2.5, now);
 
@@ -183,7 +149,7 @@ class MemeAudio {
     osc.stop(now + 0.38);
   }
 
-  playCorrect() {
+  playCorrect(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -191,7 +157,7 @@ class MemeAudio {
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
+      osc.type = "triangle";
       const t = now + i * 0.075;
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.16, t);
@@ -203,27 +169,26 @@ class MemeAudio {
     });
   }
 
-  playWrong() {
+  playWrong(): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Comedic wah-wah-waaaah sad trombone
     const slides = [
       { f1: 311.13, f2: 293.66, t: 0, d: 0.22 },
       { f1: 277.18, f2: 261.63, t: 0.23, d: 0.22 },
-      { f1: 246.94, f2: 196.0, t: 0.46, d: 0.42 }
+      { f1: 246.94, f2: 196.0, t: 0.46, d: 0.42 },
     ];
 
     slides.forEach(({ f1, f2, t, d }) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sawtooth';
+      osc.type = "sawtooth";
       osc.frequency.setValueAtTime(f1, now + t);
       osc.frequency.linearRampToValueAtTime(f2, now + t + d);
 
       const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
+      filter.type = "lowpass";
       filter.frequency.setValueAtTime(900, now + t);
 
       gain.gain.setValueAtTime(0.14, now + t);
@@ -237,44 +202,7 @@ class MemeAudio {
     });
   }
 
-  playPunchline(mood = 'party') {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    if (mood === 'rage' || mood === 'shock') {
-      // Vine boom impact
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(135, now);
-      osc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
-      gain.gain.setValueAtTime(0.35, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.5);
-    } else {
-      // Snappy comedic ba-dum / party sting
-      const freqs = [392, 523.25, 783.99];
-      freqs.forEach((f, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'square';
-        const t = now + i * 0.07;
-        osc.frequency.setValueAtTime(f, t);
-        gain.gain.setValueAtTime(0.07, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.18);
-      });
-    }
-  }
-
-  playEndFanfare(score) {
+  playEndFanfare(score: number): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -285,7 +213,7 @@ class MemeAudio {
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'triangle';
+        osc.type = "triangle";
         const t = now + times[i];
         osc.frequency.setValueAtTime(freq, t);
         gain.gain.setValueAtTime(0.18, t);
@@ -301,4 +229,4 @@ class MemeAudio {
   }
 }
 
-window.memeAudio = new MemeAudio();
+export const memeAudio = new MemeAudio();

@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --bg-deep: #0b0d17;
   --bg-card: #141829;
@@ -16,8 +18,8 @@
   --zone-yellow: #ffb800;
   --zone-green: #00d67d;
 
-  --font-display: 'Bricolage Grotesque', 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-body: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
 }
 
 *,
@@ -173,7 +175,7 @@ body.meme-hype .ambient-sticker {
 }
 
 /* =========================================================
-   SCREEN 1 : HOME
+   SCREEN 1 : HOME (IDENTIQUE A L'ANCIEN PROJET)
    ========================================================= */
 .home-top-icons {
   position: fixed;
@@ -437,7 +439,7 @@ body.meme-hype .hover-quote {
 }
 
 /* =========================================================
-   SCREEN 2 : GAME (CLICK TO CONTINUE + VIDEO)
+   SCREEN 2 : GAME (CLICK TO CONTINUE + REAL VIDEO)
    ========================================================= */
 #screen-game {
   justify-content: flex-start;
@@ -522,14 +524,30 @@ body.meme-hype .hover-quote {
   background: #06070d;
   border: 4px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  transition: border-radius 0.24s ease;
 }
 
-#video-canvas,
+/* On quiz pause, the paused real video fills the full viewport directly behind the 4 split zones */
+.video-frame.video-frame-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  z-index: 35;
+}
+
 #real-video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  background: #06070d;
 }
 
 /* Video Timeline Bar */
@@ -559,7 +577,7 @@ body.meme-hype .hover-quote {
   width: 0%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--dz-green), var(--dz-yellow), var(--dz-red));
-  transition: width 0.06s linear;
+  transition: width 0.05s linear;
 }
 
 .timeline-pause-dot {
@@ -580,12 +598,12 @@ body.meme-hype .hover-quote {
   justify-content: space-between;
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.82);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
 /* =========================================================
-   "CLICK TO CONTINUE" LAYER (Image + Message)
+   "CLICK TO CONTINUE" LAYER (Real Video Frame + Message)
    ========================================================= */
 .click-continue-layer {
   position: absolute;
@@ -600,25 +618,15 @@ body.meme-hype .hover-quote {
   outline: none;
 }
 
-.preview-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.03);
-  transition: transform 0.6s ease, filter 0.3s ease;
-}
-
-.click-continue-layer:hover .preview-image {
-  transform: scale(1.08);
-  filter: brightness(1.08);
-}
-
 .preview-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(11, 13, 23, 0.28) 0%, rgba(11, 13, 23, 0.82) 100%);
+  background: radial-gradient(circle at center, rgba(11, 13, 23, 0.22) 0%, rgba(11, 13, 23, 0.78) 100%);
+  transition: background 0.3s ease;
+}
+
+.click-continue-layer:hover .preview-vignette {
+  background: radial-gradient(circle at center, rgba(11, 13, 23, 0.14) 0%, rgba(11, 13, 23, 0.68) 100%);
 }
 
 .preview-top-badge {
@@ -707,7 +715,7 @@ body.meme-hype .hover-quote {
 }
 
 /* =========================================================
-   4 COLORED ZONES OVERLAY (SPLITS THE SCREEN ON PAUSE)
+   4 FULLSCREEN COLORED ZONES (DIVIDES THE SCREEN LIKE PHOTO)
    ========================================================= */
 .quiz-zones-layer {
   position: fixed;
@@ -715,9 +723,8 @@ body.meme-hype .hover-quote {
   z-index: 40;
   display: flex;
   flex-direction: column;
-  background: rgba(11, 13, 23, 0.52);
-  backdrop-filter: blur(4px);
-  animation: zonesAppear 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  background: transparent;
+  animation: zonesAppear 0.22s ease-out;
 }
 
 @keyframes zonesAppear {
@@ -727,26 +734,28 @@ body.meme-hype .hover-quote {
 
 .quiz-question-banner {
   position: fixed;
-  top: 20px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 45;
+  z-index: 46;
+  pointer-events: none;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 24px;
+  gap: 10px;
+  padding: 8px 18px;
   border-radius: 999px;
-  background: #0b0d17;
-  border: 3px solid var(--dz-yellow);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+  background: rgba(11, 13, 23, 0.78);
+  border: 2px solid rgba(255, 214, 0, 0.85);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
   white-space: nowrap;
-  animation: bannerDrop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: bannerDrop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes bannerDrop {
   from {
     opacity: 0;
-    transform: translate(-50%, -35px) scale(0.85);
+    transform: translate(-50%, -26px) scale(0.88);
   }
   to {
     opacity: 1;
@@ -755,137 +764,176 @@ body.meme-hype .hover-quote {
 }
 
 .pause-pill {
-  padding: 4px 11px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: var(--dz-red);
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.06em;
 }
 
 .question-prompt {
   font-family: var(--font-display);
-  font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+  font-size: clamp(0.85rem, 1.8vw, 1.05rem);
   font-weight: 800;
   color: #ffffff;
 }
 
+/* Edge-to-edge 2x2 screen split with zero gap, zero padding, zero radius */
 .zones-grid {
-  flex: 1;
-  width: 100%;
-  height: 100%;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: 12px;
-  padding: 78px 14px 14px;
+  gap: 0;
+  padding: 0;
 }
 
-.zone-card {
+.zone-quadrant {
   position: relative;
-  border: 4px solid #0b0d17;
-  border-radius: 26px;
-  padding: 36px 28px;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  padding: 32px 28px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
   text-align: center;
   cursor: pointer;
   color: #ffffff;
   font-family: var(--font-display);
   overflow: hidden;
-  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.24), 0 14px 32px rgba(0, 0, 0, 0.38);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-              filter 0.2s ease,
-              box-shadow 0.2s ease;
-  animation: zonePopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  outline: none;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+  animation: quadrantReveal 0.28s ease-out backwards;
 }
 
-.zone-card:nth-child(1) { animation-delay: 0.03s; }
-.zone-card:nth-child(2) { animation-delay: 0.09s; }
-.zone-card:nth-child(3) { animation-delay: 0.15s; }
-.zone-card:nth-child(4) { animation-delay: 0.21s; }
+.zone-quadrant:nth-child(1) { animation-delay: 0.02s; }
+.zone-quadrant:nth-child(2) { animation-delay: 0.06s; }
+.zone-quadrant:nth-child(3) { animation-delay: 0.10s; }
+.zone-quadrant:nth-child(4) { animation-delay: 0.14s; }
 
-@keyframes zonePopIn {
-  from {
-    opacity: 0;
-    transform: scale(0.84);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+@keyframes quadrantReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.zone-red {
-  background: linear-gradient(145deg, rgba(255, 46, 91, 0.93), rgba(209, 17, 73, 0.95));
+/* Exact 4 translucent quadrants + crisp dark center crosshair like the photo */
+.zone-quadrant-red {
+  background-color: rgba(178, 34, 46, 0.56);
+  border-right: 1.5px solid rgba(10, 12, 18, 0.9);
+  border-bottom: 1.5px solid rgba(10, 12, 18, 0.9);
 }
 
-.zone-blue {
-  background: linear-gradient(145deg, rgba(0, 149, 255, 0.93), rgba(0, 88, 214, 0.95));
+.zone-quadrant-red:hover,
+.zone-quadrant-red:focus-visible {
+  background-color: rgba(208, 34, 52, 0.74);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
 }
 
-.zone-yellow {
-  background: linear-gradient(145deg, rgba(255, 196, 0, 0.94), rgba(235, 134, 0, 0.96));
-  color: #0b0d17;
+.zone-quadrant-green {
+  background-color: rgba(34, 126, 56, 0.56);
+  border-left: 1.5px solid rgba(10, 12, 18, 0.9);
+  border-bottom: 1.5px solid rgba(10, 12, 18, 0.9);
 }
 
-.zone-green {
-  background: linear-gradient(145deg, rgba(0, 214, 125, 0.93), rgba(0, 154, 88, 0.95));
-  color: #0b0d17;
+.zone-quadrant-green:hover,
+.zone-quadrant-green:focus-visible {
+  background-color: rgba(38, 152, 66, 0.74);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
 }
 
-.zone-card:hover {
-  transform: scale(1.022);
-  filter: brightness(1.09);
-  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.22), 0 0 0 4px #ffffff, 0 20px 44px rgba(0, 0, 0, 0.55);
-  z-index: 2;
+.zone-quadrant-blue {
+  background-color: rgba(22, 82, 158, 0.58);
+  border-right: 1.5px solid rgba(10, 12, 18, 0.9);
+  border-top: 1.5px solid rgba(10, 12, 18, 0.9);
 }
 
-.zone-card:active {
-  transform: scale(0.975);
+.zone-quadrant-blue:hover,
+.zone-quadrant-blue:focus-visible {
+  background-color: rgba(24, 102, 196, 0.76);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
 }
 
-.zone-key {
+.zone-quadrant-yellow {
+  background-color: rgba(196, 162, 20, 0.58);
+  border-left: 1.5px solid rgba(10, 12, 18, 0.9);
+  border-top: 1.5px solid rgba(10, 12, 18, 0.9);
+}
+
+.zone-quadrant-yellow:hover,
+.zone-quadrant-yellow:focus-visible {
+  background-color: rgba(224, 186, 22, 0.76);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+
+.zone-key-hint {
   position: absolute;
   top: 18px;
   left: 18px;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: rgba(11, 13, 23, 0.26);
-  border: 2px solid rgba(255, 255, 255, 0.35);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.85);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 800;
+  opacity: 0.65;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-.zone-yellow .zone-key,
-.zone-green .zone-key {
-  border-color: rgba(11, 13, 23, 0.35);
+.zone-quadrant:nth-child(2) .zone-key-hint {
+  left: auto;
+  right: 18px;
 }
 
-.zone-shape {
-  font-size: 1.65rem;
-  opacity: 0.72;
+.zone-quadrant:nth-child(3) .zone-key-hint {
+  top: auto;
+  bottom: 18px;
+}
+
+.zone-quadrant:nth-child(4) .zone-key-hint {
+  top: auto;
+  bottom: 18px;
+  left: auto;
+  right: 18px;
+}
+
+.zone-quadrant:hover .zone-key-hint {
+  opacity: 1;
+  transform: scale(1.1);
 }
 
 .zone-text {
-  font-size: clamp(1.15rem, 2.4vw, 1.75rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.2vw, 2.75rem);
   font-weight: 800;
-  line-height: 1.25;
-  max-width: 24ch;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+  max-width: 18ch;
+  text-shadow:
+    0 3px 16px rgba(0, 0, 0, 0.7),
+    0 1px 4px rgba(0, 0, 0, 0.85);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.zone-yellow .zone-text,
-.zone-green .zone-text {
-  text-shadow: none;
+.zone-quadrant:hover .zone-text {
+  transform: scale(1.07);
+}
+
+.zone-quadrant:active .zone-text {
+  transform: scale(0.96);
 }
 
 /* =========================================================
@@ -1590,30 +1638,23 @@ kbd {
    RESPONSIVE ADJUSTMENTS
    ========================================================= */
 @media (max-width: 720px) {
-  .zones-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, 1fr);
-    padding-top: 76px;
-    gap: 10px;
-  }
-
-  .zone-card {
-    padding: 16px 20px;
-    border-radius: 18px;
-    gap: 6px;
-  }
-
-  .zone-shape {
-    display: none;
+  .zone-quadrant {
+    padding: 16px 14px;
   }
 
   .zone-text {
-    font-size: 1.05rem;
+    font-size: clamp(1rem, 4.4vw, 1.45rem);
+  }
+
+  .zone-key-hint {
+    width: 26px;
+    height: 26px;
+    font-size: 0.72rem;
   }
 
   .quiz-question-banner {
-    top: 12px;
-    padding: 9px 16px;
+    top: 10px;
+    padding: 7px 14px;
   }
 
   .click-continue-cta {
