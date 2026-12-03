@@ -177,6 +177,135 @@ body.meme-hype .ambient-sticker {
 /* =========================================================
    SCREEN 1 : HOME (IDENTIQUE A L'ANCIEN PROJET)
    ========================================================= */
+.home-music-bar {
+  position: fixed;
+  top: 22px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 30;
+}
+
+.music-toggle-btn,
+.music-next-btn {
+  height: 46px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 24, 41, 0.84);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.2s ease,
+              background 0.2s ease,
+              color 0.2s ease,
+              box-shadow 0.18s ease;
+}
+
+.music-toggle-btn {
+  gap: 10px;
+  padding: 0 15px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.music-next-btn {
+  width: 46px;
+  padding: 0;
+}
+
+.music-next-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.home-music-bar.is-playing .music-toggle-btn {
+  border-color: rgba(0, 245, 140, 0.65);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 245, 140, 0.2);
+}
+
+.home-music-bar.is-waiting .music-toggle-btn {
+  border-color: rgba(255, 214, 0, 0.72);
+  color: var(--dz-yellow);
+  animation: musicPulseInvite 1.8s ease-in-out infinite;
+}
+
+@keyframes musicPulseInvite {
+  0%, 100% {
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(255, 214, 0, 0.35);
+  }
+  50% {
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 0 0 7px rgba(255, 214, 0, 0);
+  }
+}
+
+.music-toggle-btn:hover,
+.music-next-btn:hover {
+  transform: translateY(-4px) scale(1.05);
+  border-color: var(--dz-yellow);
+  background: rgba(34, 41, 70, 0.96);
+  color: var(--dz-yellow);
+  box-shadow: 0 10px 22px rgba(255, 214, 0, 0.22), 0 6px 0 rgba(0, 0, 0, 0.55);
+}
+
+.music-toggle-btn:active,
+.music-next-btn:active {
+  transform: translateY(2px) scale(0.95);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.music-icon-emoji {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.music-eq i {
+  display: block;
+  width: 3.5px;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--dz-yellow), var(--dz-green));
+  transform-origin: bottom;
+  animation: musicEqBounce 0.65s ease-in-out infinite alternate;
+}
+
+.music-eq i:nth-child(2) {
+  animation-delay: -0.22s;
+  animation-duration: 0.52s;
+}
+
+.music-eq i:nth-child(3) {
+  animation-delay: -0.41s;
+  animation-duration: 0.72s;
+}
+
+body.meme-hype .music-eq i {
+  animation-duration: 0.36s;
+}
+
+@keyframes musicEqBounce {
+  0% {
+    transform: scaleY(0.28);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
 .home-top-icons {
   position: fixed;
   top: 22px;
@@ -1638,6 +1767,31 @@ kbd {
    RESPONSIVE ADJUSTMENTS
    ========================================================= */
 @media (max-width: 720px) {
+  .home-music-bar {
+    top: 16px;
+    left: 14px;
+    gap: 6px;
+  }
+
+  .home-top-icons {
+    top: 16px;
+    right: 14px;
+    gap: 8px;
+  }
+
+  .music-toggle-btn {
+    height: 42px;
+    padding: 0 11px;
+    gap: 7px;
+    font-size: 0.8rem;
+  }
+
+  .music-next-btn,
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+
   .zone-quadrant {
     padding: 16px 14px;
   }

@@ -13,7 +13,7 @@ import {
   MEMEDZ_DATA,
   MemeVideo,
 } from "@/lib/data";
-import { memeAudio } from "@/lib/audio";
+import { HomeMusicStatus, memeAudio } from "@/lib/audio";
 import { MemeEffects } from "@/lib/effects";
 
 const STORAGE_KEY = "memedz_games_history_v1";
@@ -136,6 +136,9 @@ export default function MemeDZGame() {
   const [roundResults, setRoundResults] = useState<RoundResult[]>([]);
   const [phase, setPhase] = useState<GamePhase>("idle");
   const [muted, setMuted] = useState(false);
+  const [musicStatus, setMusicStatus] = useState<HomeMusicStatus>(() =>
+    memeAudio.getHomeMusicStatus()
+  );
   const [timelineStatus, setTimelineStatus] = useState("▶ PRÊT");
   const [timelineClock, setTimelineClock] = useState("0.0s / 6.0s");
   const [timelinePct, setTimelinePct] = useState(0);
@@ -237,6 +240,7 @@ export default function MemeDZGame() {
     if (typeof document !== "undefined") {
       document.body.classList.remove("meme-hype");
     }
+    memeAudio.setHomeMusicHype(false);
     if (hoverIntervalRef.current) {
       clearInterval(hoverIntervalRef.current);
       hoverIntervalRef.current = null;
@@ -252,10 +256,65 @@ export default function MemeDZGame() {
       clearPendingTimers();
       stopVideoPlayback();
       stopHoverStickers();
+      memeAudio.stopHomeMusic();
       effectsRef.current?.destroy();
       effectsRef.current = null;
     };
   }, [clearPendingTimers, stopVideoPlayback, stopHoverStickers]);
+
+  // Sync home music status from audio engine
+  useEffect(() => {
+    return memeAudio.subscribeHomeMusic(() => {
+      setMusicStatus(memeAudio.getHomeMusicStatus());
+      setMuted(memeAudio.muted);
+      mutedRef.current = memeAudio.muted;
+    });
+  }, []);
+
+  // Play funny meme music only on the Home screen + handle browser autoplay unlock & tab visibility
+  useEffect(() => {
+    if (currentScreen !== "home") {
+      memeAudio.stopHomeMusic();
+      memeAudio.setHomeMusicHype(false);
+      return;
+    }
+
+    memeAudio.startHomeMusic(false);
+
+    const handleFirstGesture = (e: Event) => {
+      if (currentScreenRef.current !== "home") return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("#btn-play, #home-music-bar")) return;
+      const status = memeAudio.getHomeMusicStatus();
+      if (status.enabled && !status.playing && !memeAudio.muted) {
+        memeAudio.startHomeMusic(true);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (currentScreenRef.current !== "home") return;
+      if (document.hidden) {
+        memeAudio.stopHomeMusic();
+      } else {
+        const status = memeAudio.getHomeMusicStatus();
+        if (status.enabled && !memeAudio.muted) {
+          memeAudio.startHomeMusic(false);
+        }
+      }
+    };
+
+    window.addEventListener("pointerdown", handleFirstGesture, {
+      passive: true,
+    });
+    window.addEventListener("keydown", handleFirstGesture, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [currentScreen]);
 
   const showScreen = useCallback(
     (name: ScreenName) => {
@@ -322,6 +381,7 @@ export default function MemeDZGame() {
 
   const startHoverStickers = useCallback(() => {
     document.body.classList.add("meme-hype");
+    memeAudio.setHomeMusicHype(true);
     memeAudio.playHover();
 
     quoteIdxRef.current =
@@ -685,6 +745,7 @@ export default function MemeDZGame() {
   const handlePlayButtonClick = useCallback(() => {
     if (currentScreenRef.current !== "home") return;
     stopHoverStickers();
+    memeAudio.stopHomeMusic();
     setPlayClicking(true);
 
     if (playBtnRef.current) {
@@ -703,6 +764,19 @@ export default function MemeDZGame() {
       startNewGame();
     }, 420);
   }, [safeTimeout, startNewGame, stopHoverStickers]);
+
+  const handleToggleHomeMusic = useCallback(() => {
+    memeAudio.toggleHomeMusic();
+    setMuted(memeAudio.muted);
+    mutedRef.current = memeAudio.muted;
+  }, []);
+
+  const handleNextHomeMusicTrack = useCallback(() => {
+    memeAudio.nextHomeMusicTrack();
+    memeAudio.playClickPop();
+    setMuted(memeAudio.muted);
+    mutedRef.current = memeAudio.muted;
+  }, []);
 
   const handleToggleMute = useCallback(() => {
     const nextMuted = memeAudio.toggleMute();
@@ -810,6 +884,75 @@ export default function MemeDZGame() {
         id="screen-home"
         className={`screen ${currentScreen === "home" ? "screen-active" : "hidden"} ${homeShaking ? "screen-shake" : ""}`}
       >
+        {/* Top-left corner: Funny Meme Music controller */}
+        <div
+          id="home-music-bar"
+          className={`home-music-bar ${musicStatus.playing ? "is-playing" : ""} ${musicStatus.waitingForGesture && musicStatus.enabled && !muted ? "is-waiting" : ""}`}
+          role="region"
+          aria-label="Musique d'accueil"
+        >
+          <button
+            id="btn-home-music"
+            className="music-toggle-btn"
+            type="button"
+            title={
+              musicStatus.playing
+                ? "Mettre la musique en pause"
+                : "Lancer la musique drôle"
+            }
+            aria-label={
+              musicStatus.playing
+                ? "Couper la musique d'accueil"
+                : "Lancer la musique d'accueil"
+            }
+            aria-pressed={musicStatus.playing}
+            onClick={handleToggleHomeMusic}
+          >
+            {musicStatus.playing ? (
+              <span className="music-eq" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            ) : (
+              <span className="music-icon-emoji" aria-hidden="true">
+                {musicStatus.waitingForGesture && musicStatus.enabled && !muted
+                  ? "🎵"
+                  : "🔇"}
+              </span>
+            )}
+            <span className="music-label">
+              {musicStatus.playing
+                ? `${musicStatus.track.emoji} ${musicStatus.track.name}`
+                : musicStatus.waitingForGesture && musicStatus.enabled && !muted
+                  ? "Musique 🎵"
+                  : "Musique OFF"}
+            </span>
+          </button>
+
+          <button
+            id="btn-home-music-next"
+            className="music-next-btn"
+            type="button"
+            title="Changer de musique meme"
+            aria-label="Musique suivante"
+            onClick={handleNextHomeMusicTrack}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="5 4 15 12 5 20 5 4" />
+              <line x1="19" y1="5" x2="19" y2="19" />
+            </svg>
+          </button>
+        </div>
+
         {/* Top-right corner: ONLY two small icons ('i' help + games/parties) */}
         <nav className="home-top-icons" aria-label="Menu rapide">
           <button
